@@ -13,9 +13,27 @@ This document outlines the business logic analysis and service-oriented design f
 
 Describe the specific business process (use case) your system addresses:
 
-- **Domain**: *(e.g., E-commerce, Healthcare, Education)*
+#### Post-Treatment Patient Monitoring & Medication Reminder System
+
+- **Domain**: Healthcare 
+
 - **Problem**: *(What pain point does this system solve?)*
+
+    After medical consultations, patients are typically responsible for managing their own medication schedules and follow-up appointments. This often leads to several issues:
+
+    - Patients forget to take their medication on time.
+    - Patients miss scheduled follow-up appointments.
+    - Doctors cannot effectively monitor the patient’s condition remotely.
+    - Patients must return to the hospital for simple progress checks, which increases inconvenience and hospital workload.
+
+    Most existing electronic medical record (EMR) systems mainly focus on **storing medical data**, but they do not provide sufficient support for **post-treatment monitoring and follow-up care**.
+
 - **Users/Actors**: *(Who interacts with the system?)*
+
+  - Patients
+  - Doctors
+  - Hospital staff
+
 - **Scope**: *(What is in and out of scope?)*
 
 ---
