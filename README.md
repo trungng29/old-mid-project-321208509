@@ -10,7 +10,9 @@ This repository is a **starter template** for building a microservices-based sys
 
 | Name | Student ID | Role | Contribution |
 |------|------------|------|-------------|
-| ...  | ...        | ...  | ...         |
+| Nguyễn Quang Trung | B22DCDT321 | ...  | ...         |
+| Trần Quang Nam | B22DCDT208 | ...  | ...         |
+| Lê Quang Thanh | B22DCVT509 | ...  | ...         |
 
 ---
 
