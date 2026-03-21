@@ -37,19 +37,19 @@ Describe the specific business process (use case) your system addresses:
 - **Scope**: 
 
     ***In Scope:***
-        - Sending automated medication reminders to patients based on schedules set by doctors
-        - Notifying patients of upcoming follow-up appointments and check-ups
-        - Allowing patients to confirm medication intake and report basic health symptoms
-        - Enabling doctors to remotely monitor patient progress through a dashboard
-        - Alerting doctors and hospital staff when patients miss medications or report abnormal symptoms
-        - Managing post-treatment patient lists for doctors and hospital staff
+    - Sending automated medication reminders to patients based on schedules set by doctors
+    - Notifying patients of upcoming follow-up appointments and check-ups
+    - Allowing patients to confirm medication intake and report basic health symptoms
+    - Enabling doctors to remotely monitor patient progress through a dashboard
+    - Alerting doctors and hospital staff when patients miss medications or report abnormal symptoms
+    - Managing post-treatment patient lists for doctors and hospital staff
 
     ***Out of Scope:***
-        - Diagnosing diseases or providing in-depth medical advice
-        - Full electronic medical record (EMR) management — this remains handled by existing EMR systems
-        - Prescribing medications or modifying treatment plans
-        - Processing medical billing or health insurance claims
-        - Integrating with physical medical devices (e.g., blood pressure monitors, glucose meters)
+    - Diagnosing diseases or providing in-depth medical advice
+    - Full electronic medical record (EMR) management — this remains handled by existing EMR systems
+    - Prescribing medications or modifying treatment plans
+    - Processing medical billing or health insurance claims
+    - Integrating with physical medical devices (e.g., blood pressure monitors, glucose meters)
 
 ---
 
