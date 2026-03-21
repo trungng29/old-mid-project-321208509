@@ -1,13 +1,9 @@
-# ==============================================
-# Service B — Dockerfile
-# Replace this template with your actual setup
-# ==============================================
-#
-# See services/service-a/Dockerfile for examples
-# covering Node.js, Python, Java, Go, and .NET.
-#
-# Copy and adapt the appropriate template for
-# your chosen technology stack.
+FROM node:20-alpine
 
-# TODO: Replace with your actual Dockerfile.
-FROM scratch
+WORKDIR /app
+
+COPY src/ ./src/
+
+EXPOSE 5002
+
+CMD ["node", "src/index.js"]

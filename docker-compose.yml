@@ -8,6 +8,8 @@ services:
     build: ./frontend
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
     depends_on:
       - gateway
     networks:
@@ -17,7 +19,9 @@ services:
   gateway:
     build: ./gateway
     ports:
-      - "${GATEWAY_PORT:-8080}:8000"
+      - "${GATEWAY_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
     depends_on:
       - service-a
       - service-b
@@ -28,9 +32,11 @@ services:
   service-a:
     build: ./services/service-a
     ports:
-      - "${SERVICE_A_PORT:-5001}:5000"
+      - "${SERVICE_A_PORT:-5001}:5001"
     env_file:
       - .env
+    environment:
+      PORT: 5001
     networks:
       - app-network
     # healthcheck:
@@ -43,9 +49,11 @@ services:
   service-b:
     build: ./services/service-b
     ports:
-      - "${SERVICE_B_PORT:-5002}:5000"
+      - "${SERVICE_B_PORT:-5002}:5002"
     env_file:
       - .env
+    environment:
+      PORT: 5002
     networks:
       - app-network
 
