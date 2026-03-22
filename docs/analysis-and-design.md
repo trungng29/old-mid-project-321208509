@@ -112,22 +112,90 @@ Identify candidate services based on:
 
 | Service     | Responsibility              | Type          |
 |-------------|-----------------------------|---------------|
-| Service A   | *(e.g., User management)*   | Entity / Task |
-| Service B   | *(e.g., Order processing)*  | Entity / Task |
-| Gateway     | API routing & aggregation   | Utility       |
+| Auth Service | Handle user registration, login, and role-based access control | Utility |
+| Patient Service | Manage patient profiles, medical background, and doctor assignments | Entity |
+| Doctor Service | Manage doctor and hospital staff profiles | Entity |
+| Medication Service | Create and manage medication schedules per patient | Entity |
+| Notification Service | Send automated medication reminders and appointment alerts to patients | Task |
+| Monitoring Service | Collect and store patient symptom reports, flag abnormal data for review | Task |
+| Appointment Service | Schedule, update, and track follow-up appointments | Entity |
+| Alert Service | Generate and deliver alerts to doctors and hospital staff based on patient behavior | Task |
+| API Gateway | Handle API routing, load balancing, and request aggregation across all services | Utility |
 
 ### 3.2 Service Capabilities (Interface Design)
 
-**Service A:**
-| Capability          | Method | Endpoint        | Input              | Output            |
-|---------------------|--------|-----------------|--------------------|--------------------|
-| List items          | GET    | `/items`        | query params       | Item[]             |
-| Create item         | POST   | `/items`        | ItemCreate body    | Item               |
+**Auth Service:**
 
-**Service B:**
 | Capability          | Method | Endpoint        | Input              | Output            |
 |---------------------|--------|-----------------|--------------------|--------------------|
-| ...                 | ...    | ...             | ...                | ...                |
+| Register user | POST | `/auth/register` | name, email, password, role | User |
+| Login | POST | `/auth/login` | email, password | JWT token |
+| Logout | POST | `/auth/logout` | JWT token | Success message |
+| Verify token | GET | `/auth/verify` | JWT token | User role & id |
+
+**Patient Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Get all patients | GET | `/patients` | query params | Patient[] |
+| Get patient by ID | GET | `/patients/{id}` | patientId | Patient |
+| Create patient profile | POST | `/patients` | Patient body | Patient |
+| Update patient profile | PUT | `/patients/{id}` | Patient body | Patient |
+
+**Doctor Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Get all doctors | GET | `/doctors` | query params | Doctor[] |
+| Get doctor by ID | GET | `/doctors/{id}` | doctorId | Doctor |
+| Create doctor profile | POST | `/doctors` | Doctor body | Doctor |
+| Update doctor profile | PUT | `/doctors/{id}` | Doctor body | Doctor |
+
+**Medication Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Get medication schedules | GET | `/medications` | patientId | MedicationSchedule[] |
+| Get schedule by ID | GET | `/medications/{id}` | scheduleId | MedicationSchedule |
+| Create medication schedule | POST | `/medications` | MedicationSchedule body | MedicationSchedule |
+| Update medication schedule | PUT | `/medications/{id}` | MedicationSchedule body | MedicationSchedule |
+| Delete medication schedule | DELETE | `/medications/{id}` | scheduleId | Success message |
+
+**Notification Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Send medication reminder | POST | `/notifications/medication` | patientId, scheduleId, reminderTime | Notification |
+| Send appointment reminder | POST | `/notifications/appointment` | patientId, appointmentId | Notification |
+| Get notifications by patient | GET | `/notifications/{patientId}` | patientId | Notification[] |
+| Update notification status | PUT | `/notifications/{id}` | status (sent/confirmed/missed) | Notification |
+
+**Monitoring Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Submit symptom report | POST | `/monitoring/reports` | patientId, symptoms, severity | SymptomReport |
+| Get reports by patient | GET | `/monitoring/reports/{patientId}` | patientId | SymptomReport[] |
+| Get report by ID | GET | `/monitoring/reports/{id}` | reportId | SymptomReport |
+| Flag abnormal report | PUT | `/monitoring/reports/{id}/flag` | reportId | SymptomReport |
+
+**Appointment Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Get all appointments | GET | `/appointments` | patientId / doctorId | Appointment[] |
+| Get appointment by ID | GET | `/appointments/{id}` | appointmentId | Appointment |
+| Create appointment | POST | `/appointments` | Appointment body | Appointment |
+| Update appointment | PUT | `/appointments/{id}` | Appointment body | Appointment |
+| Cancel appointment | DELETE | `/appointments/{id}` | appointmentId | Success message |
+
+**Alert Service:**
+
+| Capability          | Method | Endpoint        | Input              | Output            |
+|---------------------|--------|-----------------|--------------------|--------------------|
+| Generate alert | POST | `/alerts` | patientId, alertType, message | Alert |
+| Get alerts by recipient | GET | `/alerts/{recipientId}` | recipientId | Alert[] |
+| Mark alert as read | PUT | `/alerts/{id}/read` | alertId | Alert |
 
 ### 3.3 Service Interactions
 
@@ -154,8 +222,24 @@ sequenceDiagram
 
 | Data Entity | Owner Service | Access Pattern          |
 |-------------|---------------|-------------------------|
-| ...         | Service A     | CRUD via REST API       |
-| ...         | Service B     | Read via events/API     |
+| User | Auth Service | CRUD via REST API |
+| Patient | Patient Service | CRUD via REST API |
+| Doctor | Doctor Service | CRUD via REST API |
+| Hospital Staff | Doctor Service | CRUD via REST API |
+| Medication Schedule | Medication Service | CRUD via REST API |
+| Reminder | Notification Service | CRUD via REST API |
+| Symptom Report | Monitoring Service | CRUD via REST API |
+| Appointment | Appointment Service | CRUD via REST API |
+| Alert | Alert Service | CRUD via REST API |
+| Patient (read) | Medication Service | Read via events/API |
+| Patient (read) | Notification Service | Read via events/API |
+| Patient (read) | Monitoring Service | Read via events/API |
+| Patient (read) | Appointment Service | Read via events/API |
+| Patient (read) | Alert Service | Read via events/API |
+| Medication Schedule (read) | Notification Service | Read via events/API |
+| Appointment (read) | Notification Service | Read via events/API |
+| Symptom Report (read) | Alert Service | Read via events/API |
+| Reminder (read) | Alert Service | Read via events/API |
 
 ---
 
@@ -193,9 +277,11 @@ Describe the data model for each service:
 
 | Requirement    | Description                                         |
 |----------------|-----------------------------------------------------|
-| Performance    | *(e.g., < 200ms response time)*                    |
-| Scalability    | *(e.g., handle 1000 concurrent users)*             |
-| Availability   | *(e.g., 99.9% uptime)*                              |
-| Security       | *(e.g., JWT auth, HTTPS, input validation)*        |
+| Performance | API response time under 500ms for most requests; reminder notifications delivered within 1 minute of scheduled time |
+| Scalability | Support up to 100 concurrent users; each microservice can be scaled independently if needed |
+| Availability | 95% uptime during development and demo phases; basic error handling and service restart on failure |
+| Security | JWT-based authentication, HTTPS for all API calls, role-based access control (patient/doctor/staff), basic input validation |
+| Maintainability | Codebase separated by microservice with clear README per service; use of Git for version control and collaboration among 3 team members |
+| Usability | Simple and intuitive UI requiring minimal technical knowledge for patients and doctors to navigate |
 
 ```
