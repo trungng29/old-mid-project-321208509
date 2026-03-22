@@ -283,5 +283,3 @@ Describe the data model for each service:
 | Security | JWT-based authentication, HTTPS for all API calls, role-based access control (patient/doctor/staff), basic input validation |
 | Maintainability | Codebase separated by microservice with clear README per service; use of Git for version control and collaboration among 3 team members |
 | Usability | Simple and intuitive UI requiring minimal technical knowledge for patients and doctors to navigate |
-
-```
