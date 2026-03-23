@@ -201,22 +201,7 @@ Identify candidate services based on:
 
 Describe the collaboration patterns:
 
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant GW as Gateway
-    participant SA as Service A
-    participant SB as Service B
-    participant DB as Database
-
-    U->>GW: POST /api/action
-    GW->>SA: Forward request
-    SA->>DB: Query/Update
-    SA->>SB: Inter-service call (if needed)
-    SB-->>SA: Response
-    SA-->>GW: Result
-    GW-->>U: Response
-```
+![Service Interaction Diagram](SERVICE.png)
 
 ### 3.4 Data Ownership & Boundaries
 
