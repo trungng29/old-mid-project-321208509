@@ -201,7 +201,146 @@ Identify candidate services based on:
 
 Describe the collaboration patterns:
 
-![Service Interaction Diagram](SERVICE.png)
+@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam participantFontSize 13
+skinparam noteFontSize 12
+
+actor Client
+boundary "API Gateway" as GW
+control "Auth Service" as AU
+entity "Medication Service" as ME
+entity "Appointment Service" as AP
+control "Notification Service" as NO
+control "Monitoring Service" as MO
+control "Alert Service" as AL
+database "Database" as DB
+
+group Scenario 1: Login
+    autonumber 1
+    Client -> GW : POST /auth/login
+    activate GW
+    GW -> AU : Forward credentials
+    activate AU
+    AU -> DB : Query user by email
+    activate DB
+    DB --> AU : User record
+    deactivate DB
+    AU --> GW : JWT token + role
+    deactivate AU
+    GW --> Client : JWT token
+    deactivate GW
+end
+
+group Scenario 2: Doctor creates medication & appointment schedule
+    autonumber 1
+    Client -> GW : POST /medications
+    activate GW
+    GW -> ME : Create medication schedule
+    activate ME
+    ME -> DB : INSERT medication schedule
+    activate DB
+    DB --> ME : Schedule ID
+    deactivate DB
+    ME -> NO : Register reminder (scheduleId)
+    activate NO
+    NO -> DB : INSERT reminder job
+    activate DB
+    DB --> NO : OK
+    deactivate DB
+    deactivate NO
+    ME --> GW : Schedule created
+    deactivate ME
+
+    Client -> GW : POST /appointments
+    activate GW
+    GW -> AP : Create appointment
+    activate AP
+    AP -> DB : INSERT appointment
+    activate DB
+    DB --> AP : Appointment ID
+    deactivate DB
+    AP -> NO : Register reminder (appointmentId)
+    activate NO
+    NO -> DB : INSERT reminder job
+    activate DB
+    DB --> NO : OK
+    deactivate DB
+    deactivate NO
+    AP --> GW : Appointment created
+    deactivate AP
+    GW --> Client : Success
+    deactivate GW
+end
+
+group Scenario 3: Medication reminder & patient response
+    autonumber 1
+    activate NO
+    NO -> DB : Query due reminders
+    activate DB
+    DB --> NO : Reminder list
+    deactivate DB
+    NO -> Client : Send medication reminder
+    deactivate NO
+
+    Client -> GW : PUT /notifications/{id} - confirmed
+    activate GW
+    GW -> NO : Update status
+    activate NO
+    NO -> DB : UPDATE status = confirmed
+    activate DB
+    DB --> NO : OK
+    deactivate DB
+    deactivate NO
+    GW --> Client : OK
+    deactivate GW
+
+    note over NO : Missed dose detected
+    activate NO
+    NO -> DB : UPDATE status = missed
+    activate DB
+    DB --> NO : OK
+    deactivate DB
+    NO -> AL : Trigger: missed dose
+    activate AL
+    AL -> DB : INSERT alert record
+    activate DB
+    DB --> AL : OK
+    deactivate DB
+    AL -> Client : Alert doctor / staff
+    deactivate AL
+    deactivate NO
+end
+
+group Scenario 4: Patient reports symptoms → Alert
+    autonumber 1
+    Client -> GW : POST /monitoring/reports
+    activate GW
+    GW -> MO : Submit symptom report
+    activate MO
+    MO -> DB : INSERT symptom report
+    activate DB
+    DB --> MO : Report ID
+    deactivate DB
+    MO -> MO : Check severity
+    MO -> DB : UPDATE flagged = true
+    activate DB
+    DB --> MO : OK
+    deactivate DB
+    MO --> GW : Submitted (flagged)
+    GW --> Client : Submitted
+    deactivate GW
+    MO -> AL : Trigger: abnormal symptom
+    activate AL
+    AL -> DB : INSERT alert record
+    activate DB
+    DB --> AL : OK
+    deactivate DB
+    AL -> Client : Alert doctor / staff
+    deactivate AL
+    deactivate MO
+end
+@enduml
 
 ### 3.4 Data Ownership & Boundaries
 
