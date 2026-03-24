@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package medication;
+
+option java_package = "com.healthcare.medication";
+option java_outer_classname = "MedicationProto";
+
+service MedicationService {
+  rpc GetMedicationSchedule(GetScheduleRequest) returns (MedicationScheduleResponse);
+  rpc GetDueSchedules(GetDueSchedulesRequest) returns (GetDueSchedulesResponse);
+}
+
+message GetScheduleRequest {
+  string schedule_id = 1;
+}
+
+message MedicationScheduleResponse {
+  string id = 1;
+  string prescription_item_id = 2;
+  string scheduled_time = 3;
+  string status = 4; // PENDING, CONFIRMED, MISSED
+}
+
+message GetDueSchedulesRequest {
+  string current_time = 1;
+}
+
+message GetDueSchedulesResponse {
+  repeated MedicationScheduleResponse schedules = 1;
+}

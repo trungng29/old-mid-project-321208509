@@ -1,0 +1,271 @@
+openapi: 3.0.3
+info:
+  title: Monitoring Service API
+  description: Collects and stores medication reports and patient-submitted symptom reports.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5006
+    description: Local development
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /medication-reports:
+    get:
+      summary: Get medication reports by medication schedule
+      operationId: getMedicationReportsBySchedule
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: medicationScheduleId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of medication reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MedicationReport'
+
+    post:
+      summary: Submit a medication report (confirm intake or dressing change)
+      operationId: submitMedicationReport
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicationReportCreate'
+      responses:
+        '201':
+          description: Medication report submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicationReport'
+
+  /medication-reports/{id}:
+    get:
+      summary: Get medication report by ID
+      operationId: getMedicationReportById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Medication report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicationReport'
+        '404':
+          description: Medication report not found
+
+  /symptom-reports:
+    get:
+      summary: Get symptom reports by appointment report
+      operationId: getSymptomReports
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: appointmentReportId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of symptom reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SymptomReport'
+
+    post:
+      summary: Submit a schedule-triggered symptom report
+      operationId: submitSymptomReport
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SymptomReportCreate'
+      responses:
+        '201':
+          description: Symptom report submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SymptomReport'
+
+  /symptom-reports/self:
+    post:
+      summary: Submit a self-initiated symptom report
+      description: Patient proactively uploads wound photos/videos and symptoms at any time, requesting doctor review.
+      operationId: submitSelfSymptomReport
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelfSymptomReportCreate'
+      responses:
+        '201':
+          description: Self-initiated symptom report submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SymptomReport'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    MedicationReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        medicationScheduleId:
+          type: string
+          format: uuid
+        medicationName:
+          type: string
+          example: Amoxicillin 500mg
+        dosageTaken:
+          type: string
+          example: 1 tablet
+        evidenceUrl:
+          type: string
+          example: https://storage.example.com/evidence/photo.jpg
+        confirmedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [PENDING, SUBMITTED, REJECTED]
+
+    MedicationReportCreate:
+      type: object
+      required:
+        - medicationScheduleId
+        - medicationName
+        - dosageTaken
+        - evidenceUrl
+      properties:
+        medicationScheduleId:
+          type: string
+          format: uuid
+        medicationName:
+          type: string
+        dosageTaken:
+          type: string
+        evidenceUrl:
+          type: string
+
+    SymptomReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentReportId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum: [SCHEDULE_REQUIRED, PATIENT_INITIATED]
+        symptoms:
+          type: string
+          example: Mild swelling around wound, no discharge
+        severity:
+          type: string
+          enum: [MILD, MODERATE, SEVERE]
+        woundPhotoUrl:
+          type: string
+          example: https://storage.example.com/wounds/photo.jpg
+        reviewStatus:
+          type: string
+          enum: [PENDING_REVIEW, REVIEWED]
+        submittedAt:
+          type: string
+          format: date-time
+
+    SymptomReportCreate:
+      type: object
+      required:
+        - appointmentReportId
+        - symptoms
+        - severity
+      properties:
+        appointmentReportId:
+          type: string
+          format: uuid
+        symptoms:
+          type: string
+        severity:
+          type: string
+          enum: [MILD, MODERATE, SEVERE]
+        woundPhotoUrl:
+          type: string
+
+    SelfSymptomReportCreate:
+      type: object
+      required:
+        - appointmentReportId
+        - symptoms
+        - severity
+      properties:
+        appointmentReportId:
+          type: string
+          format: uuid
+        symptoms:
+          type: string
+          example: Wound looks more red than yesterday
+        severity:
+          type: string
+          enum: [MILD, MODERATE, SEVERE]
+        woundPhotoUrl:
+          type: string
+          example: https://storage.example.com/wounds/photo.jpg

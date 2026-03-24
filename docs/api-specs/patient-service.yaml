@@ -1,0 +1,184 @@
+openapi: 3.0.3
+info:
+  title: Patient Service API
+  description: Manages patient profiles and medical staff assignments.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5002
+    description: Local development
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /patients:
+    get:
+      summary: Get all patients
+      operationId: getAllPatients
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: assignedMedicalStaffId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: name
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Patient'
+
+    post:
+      summary: Create a new patient profile
+      operationId: createPatient
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientCreate'
+      responses:
+        '201':
+          description: Patient created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+
+  /patients/{id}:
+    get:
+      summary: Get patient by ID
+      operationId: getPatientById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Patient found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '404':
+          description: Patient not found
+
+    put:
+      summary: Update patient profile
+      operationId: updatePatient
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientUpdate'
+      responses:
+        '200':
+          description: Patient updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '404':
+          description: Patient not found
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Patient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        dateOfBirth:
+          type: string
+          format: date
+          example: 1990-05-15
+        phoneNumber:
+          type: string
+          example: "0901234567"
+        assignedMedicalStaffId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    PatientCreate:
+      type: object
+      required:
+        - userId
+        - dateOfBirth
+        - phoneNumber
+      properties:
+        userId:
+          type: string
+          format: uuid
+        dateOfBirth:
+          type: string
+          format: date
+        phoneNumber:
+          type: string
+        assignedMedicalStaffId:
+          type: string
+          format: uuid
+
+    PatientUpdate:
+      type: object
+      properties:
+        dateOfBirth:
+          type: string
+          format: date
+        phoneNumber:
+          type: string
+        assignedMedicalStaffId:
+          type: string
+          format: uuid

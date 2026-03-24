@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package monitoring;
+
+option java_package = "com.healthcare.monitoring";
+option java_outer_classname = "MonitoringProto";
+
+service MonitoringService {
+  rpc GetMissedSchedules(GetMissedRequest) returns (GetMissedResponse);
+}
+
+message GetMissedRequest {
+  string patient_id = 1;
+}
+
+message MissedSchedule {
+  string schedule_id = 1;
+  string prescription_item_id = 2;
+  string scheduled_time = 3;
+  string medication_name = 4;
+}
+
+message GetMissedResponse {
+  repeated MissedSchedule missed_schedules = 1;
+}

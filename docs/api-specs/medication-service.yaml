@@ -1,0 +1,401 @@
+openapi: 3.0.3
+info:
+  title: Medication Service API
+  description: Manages medication catalog, prescriptions, prescription items, and medication schedules.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5005
+    description: Local development
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /medications:
+    get:
+      summary: Get all medications
+      operationId: getAllMedications
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [DRUG, MEDICAL_SUPPLY]
+        - in: query
+          name: name
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Medication'
+
+    post:
+      summary: Create a new medication
+      operationId: createMedication
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicationCreate'
+      responses:
+        '201':
+          description: Medication created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medication'
+
+  /medications/{id}:
+    get:
+      summary: Get medication by ID
+      operationId: getMedicationById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Medication found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medication'
+        '404':
+          description: Medication not found
+
+  /prescriptions:
+    post:
+      summary: Create a new prescription
+      operationId: createPrescription
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrescriptionCreate'
+      responses:
+        '201':
+          description: Prescription created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prescription'
+
+  /prescriptions/{id}:
+    get:
+      summary: Get prescription by ID
+      operationId: getPrescriptionById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Prescription found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prescription'
+        '404':
+          description: Prescription not found
+
+  /prescriptions/{id}/items:
+    get:
+      summary: Get all items in a prescription
+      operationId: getPrescriptionItems
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of prescription items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrescriptionItem'
+
+    post:
+      summary: Add an item to a prescription
+      operationId: addPrescriptionItem
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrescriptionItemCreate'
+      responses:
+        '201':
+          description: Prescription item added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrescriptionItem'
+
+  /schedules:
+    get:
+      summary: Get medication schedules by prescription item
+      operationId: getMedicationSchedules
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: prescriptionItemId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of medication schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MedicationSchedule'
+
+  /schedules/{id}:
+    put:
+      summary: Update medication schedule status
+      operationId: updateScheduleStatus
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [PENDING, CONFIRMED, MISSED]
+      responses:
+        '200':
+          description: Schedule updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicationSchedule'
+        '404':
+          description: Schedule not found
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Medication:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Amoxicillin 500mg
+        type:
+          type: string
+          enum: [DRUG, MEDICAL_SUPPLY]
+        unit:
+          type: string
+          example: tablet
+        dosageForm:
+          type: string
+          example: capsule
+        description:
+          type: string
+
+    MedicationCreate:
+      type: object
+      required:
+        - name
+        - type
+        - unit
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [DRUG, MEDICAL_SUPPLY]
+        unit:
+          type: string
+        dosageForm:
+          type: string
+        description:
+          type: string
+
+    Prescription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentReportId:
+          type: string
+          format: uuid
+        diagnosisName:
+          type: string
+          example: Ingrown toenail (Onychocryptosis)
+        diagnosisCode:
+          type: string
+          example: L60.0
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, CANCELLED]
+        createdAt:
+          type: string
+          format: date-time
+
+    PrescriptionCreate:
+      type: object
+      required:
+        - appointmentReportId
+        - diagnosisName
+      properties:
+        appointmentReportId:
+          type: string
+          format: uuid
+        diagnosisName:
+          type: string
+        diagnosisCode:
+          type: string
+        notes:
+          type: string
+
+    PrescriptionItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        prescriptionId:
+          type: string
+          format: uuid
+        medicationId:
+          type: string
+          format: uuid
+        dosage:
+          type: string
+          example: 500mg
+        frequency:
+          type: string
+          example: 3 times per day
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        instructions:
+          type: string
+          example: Take after meals
+
+    PrescriptionItemCreate:
+      type: object
+      required:
+        - medicationId
+        - dosage
+        - frequency
+        - startDate
+        - endDate
+      properties:
+        medicationId:
+          type: string
+          format: uuid
+        dosage:
+          type: string
+        frequency:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        instructions:
+          type: string
+
+    MedicationSchedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        prescriptionItemId:
+          type: string
+          format: uuid
+        scheduledTime:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, MISSED]

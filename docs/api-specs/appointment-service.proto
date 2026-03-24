@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package appointment;
+
+option java_package = "com.healthcare.appointment";
+option java_outer_classname = "AppointmentProto";
+
+service AppointmentService {
+  rpc GetAppointment(GetAppointmentRequest) returns (AppointmentResponse);
+}
+
+message GetAppointmentRequest {
+  string appointment_id = 1;
+}
+
+message AppointmentResponse {
+  string id = 1;
+  string patient_id = 2;
+  string created_by = 3;
+  string scheduled_date = 4;
+  string status = 5; // SCHEDULED, COMPLETED, CANCELLED
+}

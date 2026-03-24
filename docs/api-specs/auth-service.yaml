@@ -85,21 +85,6 @@ paths:
                     type: string
                     example: Logged out successfully
 
-  /auth/verify:
-    get:
-      summary: Verify JWT token and return user info
-      operationId: verifyToken
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Token is valid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenPayload'
-        '401':
-          description: Invalid or expired token
 
 components:
   securitySchemes:
@@ -171,12 +156,3 @@ components:
         user:
           $ref: '#/components/schemas/User'
 
-    TokenPayload:
-      type: object
-      properties:
-        userId:
-          type: string
-          format: uuid
-        role:
-          type: string
-          enum: [PATIENT, DOCTOR, STAFF]

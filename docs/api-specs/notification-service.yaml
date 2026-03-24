@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: Notification Service API
+  description: Delivers medication reminders and follow-up request notifications to patients.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5007
+    description: Local development
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /notifications/{patientId}:
+    get:
+      summary: Get all notifications for a patient
+      operationId: getNotificationsByPatient
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: patientId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [REMINDER, FOLLOW_UP]
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [SENT, READ, FAILED]
+      responses:
+        '200':
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+
+  /notifications/{id}/read:
+    put:
+      summary: Mark a notification as read
+      operationId: markNotificationRead
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '404':
+          description: Notification not found
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [REMINDER, FOLLOW_UP]
+        title:
+          type: string
+          example: "Medication Reminder"
+        message:
+          type: string
+          example: "It's time to take your Amoxicillin 500mg"
+        referenceId:
+          type: string
+          format: uuid
+          description: ID of the related MedicationSchedule or FollowUpRequest
+        status:
+          type: string
+          enum: [SENT, READ, FAILED]
+        sentAt:
+          type: string
+          format: date-time
+

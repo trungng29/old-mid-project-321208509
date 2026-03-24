@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package notification;
+
+option java_package = "com.healthcare.notification";
+option java_outer_classname = "NotificationProto";
+
+service NotificationService {
+  rpc SendReminder(SendReminderRequest) returns (NotificationResponse);
+  rpc SendFollowUpNotification(SendFollowUpRequest) returns (NotificationResponse);
+}
+
+message SendReminderRequest {
+  string patient_id = 1;
+  string schedule_id = 2;
+  string message = 3;
+}
+
+message SendFollowUpRequest {
+  string patient_id = 1;
+  string follow_up_request_id = 2;
+  string message = 3;
+}
+
+message NotificationResponse {
+  string id = 1;
+  string patient_id = 2;
+  string type = 3;    // REMINDER, FOLLOW_UP
+  string title = 4;
+  string message = 5;
+  string reference_id = 6;
+  string status = 7;  // SENT, READ, FAILED
+  string sent_at = 8;
+}

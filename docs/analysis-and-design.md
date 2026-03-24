@@ -249,8 +249,14 @@ Describe the collaboration patterns:
 ## 4. 📋 API Specifications
 
 Complete API definitions are in:
-- [`docs/api-specs/service-a.yaml`](api-specs/service-a.yaml)
-- [`docs/api-specs/service-b.yaml`](api-specs/service-b.yaml)
+- [`docs/api-specs/auth-service.yaml`](api-specs/auth-service.yaml)
+- [`docs/api-specs/patient-service.yaml`](api-specs/patient-service.yaml)
+- [`docs/api-specs/staff-service.yaml`](api-specs/staff-service.yaml)
+- [`docs/api-specs/appointment-service.yaml`](api-specs/appointment-service.yaml)
+- [`docs/api-specs/medication-service.yaml`](api-specs/medication-service.yaml)
+- [`docs/api-specs/monitoring-service.yaml`](api-specs/monitoring-service.yaml)
+- [`docs/api-specs/notification-service.yaml`](api-specs/notification-service.yaml)
+- [`docs/api-specs/medication-service.yaml`](api-specs/medication-service.yaml)
 
 ---
 

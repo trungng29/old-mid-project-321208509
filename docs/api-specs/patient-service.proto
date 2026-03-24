@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package patient;
+
+option java_package = "com.healthcare.patient";
+option java_outer_classname = "PatientProto";
+
+service PatientService {
+  rpc GetPatient(GetPatientRequest) returns (PatientResponse);
+}
+
+message GetPatientRequest {
+  string patient_id = 1;
+}
+
+message PatientResponse {
+  string id = 1;
+  string user_id = 2;
+  string date_of_birth = 3;
+  string phone_number = 4;
+  string assigned_medical_staff_id = 5;
+}

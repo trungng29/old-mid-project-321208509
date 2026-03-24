@@ -1,0 +1,347 @@
+openapi: 3.0.3
+info:
+  title: Appointment Service API
+  description: Manages appointments, appointment reports, and follow-up requests.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5004
+    description: Local development
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /appointments:
+    get:
+      summary: Get all appointments
+      operationId: getAllAppointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: patientId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: doctorId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [SCHEDULED, COMPLETED, CANCELLED]
+      responses:
+        '200':
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Appointment'
+
+    post:
+      summary: Create a new appointment
+      operationId: createAppointment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreate'
+      responses:
+        '201':
+          description: Appointment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+
+  /appointments/{id}:
+    get:
+      summary: Get appointment by ID
+      operationId: getAppointmentById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Appointment found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        '404':
+          description: Appointment not found
+
+    put:
+      summary: Update appointment
+      operationId: updateAppointment
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentUpdate'
+      responses:
+        '200':
+          description: Appointment updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+
+  /appointments/{id}/report:
+    get:
+      summary: Get appointment report
+      operationId: getAppointmentReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Appointment report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentReport'
+        '404':
+          description: Report not found
+
+    post:
+      summary: Create appointment report
+      operationId: createAppointmentReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentReportCreate'
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentReport'
+
+  /appointments/{id}/follow-up:
+    get:
+      summary: Get follow-up requests for an appointment
+      operationId: getFollowUpRequests
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of follow-up requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowUpRequest'
+
+    post:
+      summary: Create a follow-up request
+      operationId: createFollowUpRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowUpRequestCreate'
+      responses:
+        '201':
+          description: Follow-up request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowUpRequest'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        createdBy:
+          type: string
+          format: uuid
+        scheduledDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [SCHEDULED, COMPLETED, CANCELLED]
+        createdAt:
+          type: string
+          format: date-time
+
+    AppointmentCreate:
+      type: object
+      required:
+        - patientId
+        - scheduledDate
+      properties:
+        patientId:
+          type: string
+          format: uuid
+        scheduledDate:
+          type: string
+          format: date-time
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        scheduledDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [SCHEDULED, COMPLETED, CANCELLED]
+
+    AppointmentReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentId:
+          type: string
+          format: uuid
+        findings:
+          type: string
+          example: Wound is healing well, no signs of infection
+        treatment:
+          type: string
+          example: Cleaned wound, replaced dressing
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    AppointmentReportCreate:
+      type: object
+      required:
+        - findings
+        - treatment
+      properties:
+        findings:
+          type: string
+        treatment:
+          type: string
+
+    FollowUpRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentId:
+          type: string
+          format: uuid
+        requestedBy:
+          type: string
+          format: uuid
+        requestType:
+          type: string
+          enum: [PATIENT_INITIATED, DOCTOR_INITIATED, SYSTEM_GENERATED]
+        reason:
+          type: string
+          example: Patient missed 3 consecutive medication confirmations
+        sentAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [PENDING, ACKNOWLEDGED, SCHEDULED]
+
+    FollowUpRequestCreate:
+      type: object
+      required:
+        - requestType
+        - reason
+      properties:
+        requestType:
+          type: string
+          enum: [PATIENT_INITIATED, DOCTOR_INITIATED, SYSTEM_GENERATED]
+        reason:
+          type: string
