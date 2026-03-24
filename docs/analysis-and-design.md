@@ -131,76 +131,87 @@ Identify candidate services based on:
 
 ### 3.2 Service Capabilities (Interface Design)
 
+> **Quy ước:**
+> - **REST** — giao tiếp giữa client (mobile/web) và API Gateway
+> - **gRPC** — giao tiếp nội bộ giữa các microservice
+
 **Auth Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Register user | POST | `/auth/register` | name, email, password, role | User |
-| Login | POST | `/auth/login` | email, password | JWT token |
-| Logout | POST | `/auth/logout` | JWT token | Success message |
-| Verify token | GET | `/auth/verify` | JWT token | User role & id |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Register user | REST | POST | `/auth/register` | name, email, password, role | User |
+| Login | REST | POST | `/auth/login` | email, password | JWT token |
+| Logout | REST | POST | `/auth/logout` | JWT token | Success message |
+| Verify token | gRPC | - | `rpc VerifyToken(VerifyTokenRequest)` | JWT token | User role & id |
 
 **Patient Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Get all patients | GET | `/patients` | query params | Patient[] |
-| Get patient by ID | GET | `/patients/{id}` | patientId | Patient |
-| Create patient profile | POST | `/patients` | Patient body | Patient |
-| Update patient profile | PUT | `/patients/{id}` | Patient body | Patient |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Get all patients | REST | GET | `/patients` | query params | Patient[] |
+| Get patient by ID | REST | GET | `/patients/{id}` | patientId | Patient |
+| Create patient profile | REST | POST | `/patients` | Patient body | Patient |
+| Update patient profile | REST | PUT | `/patients/{id}` | Patient body | Patient |
+| Get patient by ID (internal) | gRPC | - | `rpc GetPatient(GetPatientRequest)` | patientId | Patient |
 
 **Staff Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Get all staff | GET | `/staff` | query params | MedicalStaff[] |
-| Get staff by ID | GET | `/staff/{id}` | staffId | MedicalStaff |
-| Create doctor profile | POST | `/staff/doctors` | Doctor body | Doctor |
-| Create hospital staff profile | POST | `/staff/hospital-staff` | HospitalStaff body | HospitalStaff |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Get all staff | REST | GET | `/staff` | query params | MedicalStaff[] |
+| Get staff by ID | REST | GET | `/staff/{id}` | staffId | MedicalStaff |
+| Create doctor profile | REST | POST | `/staff/doctors` | Doctor body | Doctor |
+| Create hospital staff profile | REST | POST | `/staff/hospital-staff` | HospitalStaff body | HospitalStaff |
+| Get staff by ID (internal) | gRPC | - | `rpc GetStaff(GetStaffRequest)` | staffId | MedicalStaff |
 
 **Appointment Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Get all appointments | GET | `/appointments` | patientId / doctorId | Appointment[] |
-| Get appointment by ID | GET | `/appointments/{id}` | appointmentId | Appointment |
-| Create appointment | POST | `/appointments` | Appointment body | Appointment |
-| Update appointment | PUT | `/appointments/{id}` | Appointment body | Appointment |
-| Create appointment report | POST | `/appointments/{id}/report` | AppointmentReport body | AppointmentReport |
-| Get appointment report | GET | `/appointments/{id}/report` | appointmentId | AppointmentReport |
-| Create follow-up request | POST | `/appointments/{id}/follow-up` | FollowUpRequest body | FollowUpRequest |
-| Get follow-up requests | GET | `/appointments/{id}/follow-up` | appointmentId | FollowUpRequest[] |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Get all appointments | REST | GET | `/appointments` | patientId / doctorId | Appointment[] |
+| Get appointment by ID | REST | GET | `/appointments/{id}` | appointmentId | Appointment |
+| Create appointment | REST | POST | `/appointments` | Appointment body | Appointment |
+| Update appointment | REST | PUT | `/appointments/{id}` | Appointment body | Appointment |
+| Create appointment report | REST | POST | `/appointments/{id}/report` | AppointmentReport body | AppointmentReport |
+| Get appointment report | REST | GET | `/appointments/{id}/report` | appointmentId | AppointmentReport |
+| Create follow-up request | REST | POST | `/appointments/{id}/follow-up` | FollowUpRequest body | FollowUpRequest |
+| Get follow-up requests | REST | GET | `/appointments/{id}/follow-up` | appointmentId | FollowUpRequest[] |
+| Get appointment (internal) | gRPC | - | `rpc GetAppointment(GetAppointmentRequest)` | appointmentId | Appointment |
 
 **Medication Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Get all medications | GET | `/medications` | query params | Medication[] |
-| Create medication | POST | `/medications` | Medication body | Medication |
-| Create prescription | POST | `/prescriptions` | Prescription body | Prescription |
-| Get prescription by ID | GET | `/prescriptions/{id}` | prescriptionId | Prescription |
-| Add prescription item | POST | `/prescriptions/{id}/items` | PrescriptionItem body | PrescriptionItem |
-| Get prescription items | GET | `/prescriptions/{id}/items` | prescriptionId | PrescriptionItem[] |
-| Get medication schedules | GET | `/schedules` | prescriptionItemId | MedicationSchedule[] |
-| Update schedule status | PUT | `/schedules/{id}` | status | MedicationSchedule |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Get all medications | REST | GET | `/medications` | query params | Medication[] |
+| Create medication | REST | POST | `/medications` | Medication body | Medication |
+| Create prescription | REST | POST | `/prescriptions` | Prescription body | Prescription |
+| Get prescription by ID | REST | GET | `/prescriptions/{id}` | prescriptionId | Prescription |
+| Add prescription item | REST | POST | `/prescriptions/{id}/items` | PrescriptionItem body | PrescriptionItem |
+| Get prescription items | REST | GET | `/prescriptions/{id}/items` | prescriptionId | PrescriptionItem[] |
+| Get medication schedules | REST | GET | `/schedules` | prescriptionItemId | MedicationSchedule[] |
+| Update schedule status | REST | PUT | `/schedules/{id}` | status | MedicationSchedule |
+| Get schedule (internal) | gRPC | - | `rpc GetMedicationSchedule(GetScheduleRequest)` | scheduleId | MedicationSchedule |
+| Get due schedules (internal) | gRPC | - | `rpc GetDueSchedules(GetDueSchedulesRequest)` | currentTime | MedicationSchedule[] |
 
 **Monitoring Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Submit report | POST | `/reports` | Report body | Report |
-| Get reports by schedule | GET | `/reports` | medicationScheduleId | Report[] |
-| Submit intake log | POST | `/reports/{id}/intake-log` | MedicationIntakeLog body | MedicationIntakeLog |
-| Submit symptom report | POST | `/reports/{id}/symptom` | SymptomReport body | SymptomReport |
-| Get report by ID | GET | `/reports/{id}` | reportId | Report |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Submit report | REST | POST | `/reports` | Report body | Report |
+| Get reports by schedule | REST | GET | `/reports` | medicationScheduleId | Report[] |
+| Get report by ID | REST | GET | `/reports/{id}` | reportId | Report |
+| Submit intake log | REST | POST | `/reports/{id}/intake-log` | MedicationIntakeLog body | MedicationIntakeLog |
+| Submit symptom report | REST | POST | `/reports/{id}/symptom` | SymptomReport body | SymptomReport |
+| Get missed schedules (internal) | gRPC | - | `rpc GetMissedSchedules(GetMissedRequest)` | patientId | MedicationSchedule[] |
 
 **Notification Service:**
 
-| Capability | Method | Endpoint | Input | Output |
-|------------|--------|----------|-------|--------|
-| Send medication reminder | POST | `/notifications/reminder` | patientId, scheduleId | Notification |
-| Send follow-up notification | POST | `/notifications/follow-up` | patientId, followUpRequestId | Notification |
-| Get notifications by patient | GET | `/notifications/{patientId}` | patientId | Notification[] |
+| Capability | Protocol | Method | Endpoint / RPC | Input | Output |
+|------------|----------|--------|----------------|-------|--------|
+| Get notifications by patient | REST | GET | `/notifications/{patientId}` | patientId | Notification[] |
+| Mark notification as read | REST | PUT | `/notifications/{id}/read` | notificationId | Notification |
+| Send reminder (internal) | gRPC | - | `rpc SendReminder(SendReminderRequest)` | patientId, scheduleId | Notification |
+| Send follow-up notification (internal) | gRPC | - | `rpc SendFollowUpNotification(SendFollowUpRequest)` | patientId, followUpRequestId | Notification |
 
 ### 3.3 Service Interactions
 
