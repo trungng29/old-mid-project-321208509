@@ -69,11 +69,13 @@ Analyze the business process to identify key functionalities and potential micro
 | 6 | Add prescription items | Doctor | Add each medication or medical supply item with dosage, frequency, and instructions |
 | 7 | Generate medication schedule | System | Automatically generate scheduled reminders for each prescription item |
 | 8 | Receive reminder notification | Patient | Patient receives an automated notification at each scheduled medication or dressing change time |
-| 9 | Submit report | Patient | Patient confirms completion by uploading photo/video evidence — either a MedicationIntakeLog or SymptomReport |
-| 10 | Monitor patient progress | Doctor / HospitalStaff | Review submitted reports, evidence, and schedule completion status |
-| 11 | Send follow-up request | Doctor / HospitalStaff / System | Send a re-examination request to the patient when recovery is poor or patient is non-compliant |
-| 12 | Request follow-up (patient) | Patient | Patient self-requests a re-examination when feeling unwell or concerned |
-| 13 | Acknowledge follow-up request | Patient | Patient receives and acknowledges the follow-up request with reason and instructions |
+| 9 | Submit medication report | Patient | Patient confirms medication intake or dressing change by uploading photo/video evidence and pressing confirm |
+| 10 | Submit symptom report (schedule-triggered) | Patient | Patient uploads wound photo and reports symptoms as required by the medication schedule |
+| 11 | Monitor patient progress | Doctor / HospitalStaff | Review submitted medication reports, symptom reports, and schedule completion status |
+| 12 | Send follow-up request | Doctor / HospitalStaff / System | Send a re-examination request to the patient when recovery is poor or patient is non-compliant |
+| 13 | Request follow-up (patient) | Patient | Patient self-requests a re-examination when feeling unwell or concerned |
+| 14 | Acknowledge follow-up request | Patient | Patient receives and acknowledges the follow-up request with reason and instructions |
+| 15 | Submit symptom report (self-initiated) | Patient | Patient proactively uploads wound photos/videos and symptoms at any time during treatment, requesting doctor review |
 
 ### 2.2 Entity Identification
 
@@ -91,9 +93,8 @@ Analyze the business process to identify key functionalities and potential micro
 | PrescriptionItem | id, prescriptionId, medicationId, dosage, frequency, startDate, endDate, instructions | Medication Service |
 | Medication | id, name, type (DRUG/MEDICAL_SUPPLY), unit, dosageForm, description | Medication Service |
 | MedicationSchedule | id, prescriptionItemId, scheduledTime, status (PENDING/CONFIRMED/MISSED) | Medication Service |
-| Report | id, medicationScheduleId, submittedAt, evidenceUrl, status (PENDING/SUBMITTED/REJECTED) | Monitoring Service |
-| MedicationIntakeLog | id, reportId, medicationName, dosageTaken | Monitoring Service |
-| SymptomReport | id, reportId, symptoms, severity, woundPhotoUrl | Monitoring Service |
+| MedicationReport | id, medicationScheduleId, confirmedAt, evidenceUrl, medicationName, dosageTaken, status (PENDING/SUBMITTED/REJECTED) | Monitoring Service |
+| SymptomReport | id, appointmentReportId, source (SCHEDULE_REQUIRED/PATIENT_INITIATED), symptoms, severity, woundPhotoUrl, reviewStatus (PENDING_REVIEW/REVIEWED), submittedAt | Monitoring Service |
 
 ### 2.3 Service Candidate Identification
 
@@ -109,7 +110,7 @@ Identify candidate services based on:
 | **Staff Service** | Manage MedicalStaff, Doctor, and HospitalStaff profiles and permissions |
 | **Appointment Service** | Manage appointments, appointment reports, and follow-up requests |
 | **Medication Service** | Manage medication catalog, prescriptions, prescription items, and medication schedules |
-| **Monitoring Service** | Collect and store submitted reports including medication intake logs and symptom reports |
+| **Monitoring Service** | Collect and store medication reports (confirmation of intake/dressing change) and symptom reports submitted by patients |
 | **Notification Service** | Deliver medication reminders and follow-up request notifications to patients |
 
 ---
@@ -125,7 +126,7 @@ Identify candidate services based on:
 | Staff Service | Manage doctor and hospital staff profiles | Entity |
 | Appointment Service | Manage appointments, reports, and follow-up requests | Entity |
 | Medication Service | Manage medications, prescriptions, and schedules | Entity |
-| Monitoring Service | Collect and store patient-submitted reports | Task |
+| Monitoring Service | Collect medication reports and patient-submitted symptom reports | Task |
 | Notification Service | Deliver reminders and notifications to patients | Task |
 | API Gateway | Handle API routing and request aggregation across all services | Utility |
 
@@ -197,11 +198,12 @@ Identify candidate services based on:
 
 | Capability | Protocol | Method | Endpoint / RPC | Input | Output |
 |------------|----------|--------|----------------|-------|--------|
-| Submit report | REST | POST | `/reports` | Report body | Report |
-| Get reports by schedule | REST | GET | `/reports` | medicationScheduleId | Report[] |
-| Get report by ID | REST | GET | `/reports/{id}` | reportId | Report |
-| Submit intake log | REST | POST | `/reports/{id}/intake-log` | MedicationIntakeLog body | MedicationIntakeLog |
-| Submit symptom report | REST | POST | `/reports/{id}/symptom` | SymptomReport body | SymptomReport |
+| Submit medication report | REST | POST | `/medication-reports` | medicationScheduleId, evidenceUrl, medicationName, dosageTaken | MedicationReport |
+| Get medication reports by schedule | REST | GET | `/medication-reports` | medicationScheduleId | MedicationReport[] |
+| Get medication report by ID | REST | GET | `/medication-reports/{id}` | reportId | MedicationReport |
+| Submit symptom report (schedule-triggered) | REST | POST | `/symptom-reports` | appointmentReportId, symptoms, severity, woundPhotoUrl, source=SCHEDULE_REQUIRED | SymptomReport |
+| Submit symptom report (self-initiated) | REST | POST | `/symptom-reports/self` | appointmentReportId, symptoms, severity, woundPhotoUrl, source=PATIENT_INITIATED | SymptomReport |
+| Get symptom reports by appointment report | REST | GET | `/symptom-reports` | appointmentReportId | SymptomReport[] |
 | Get missed schedules (internal) | gRPC | - | `rpc GetMissedSchedules(GetMissedRequest)` | patientId | MedicationSchedule[] |
 
 **Notification Service:**
