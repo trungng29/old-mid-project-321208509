@@ -264,21 +264,29 @@ Complete API definitions are in:
 
 Describe the data model for each service:
 
-### Service A — Data Model
+### Auth Service
+![Auth Service](asset/Auth%20Service.png)
 
-```
-┌─────────────────┐
-│     Entity       │
-├─────────────────┤
-│ id: UUID         │
-│ name: string     │
-│ created_at: date │
-└─────────────────┘
-```
+### Appointment Service
+![Appointment Service](asset/Appointment%20Service.png)
 
-### Service B — Data Model
+### Patient Service
+![Patient Service](asset/Patient%20Service.png)
 
-*(Add your data model here)*
+### Staff Service
+![Staff Service](asset/Staff%20Service.png)
+
+### Medication Service
+![Medication Service](asset/Medication%20Service.png)
+
+### Monitoring Service
+![Monitoring Service](asset/Monitoring%20Service.png)
+
+### Notification Service
+![Notification Service](asset/Notification%20Service.png)
+
+### Data Model Overview
+![Data Model](asset/Data%20model.png)
 
 ---
 
