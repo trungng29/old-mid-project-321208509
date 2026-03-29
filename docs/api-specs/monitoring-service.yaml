@@ -1,7 +1,14 @@
 openapi: 3.0.3
 info:
   title: Monitoring Service API
-  description: Collects and stores medication reports and patient-submitted symptom reports.
+  description: |
+    Handles media evidence upload, symptom report submission, and schedule confirmation validation.
+    MediaEvidence is a shared class used by both MedicationSchedule and SymptomReport.
+    Protocol: REST (client-facing), gRPC (internal - GetMissedSchedules)
+    Kafka events consumed:
+      - appointment_report.created → stores AppointmentReportRef locally
+    Kafka events published:
+      - symptom_report.created → consumer: Notification Service
   version: 1.0.0
 
 servers:
@@ -25,32 +32,13 @@ paths:
                     type: string
                     example: ok
 
-  /medication-reports:
-    get:
-      summary: Get medication reports by medication schedule
-      operationId: getMedicationReportsBySchedule
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: query
-          name: medicationScheduleId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: List of medication reports
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/MedicationReport'
-
+  /media-evidence:
     post:
-      summary: Submit a medication report (confirm intake or dressing change)
-      operationId: submitMedicationReport
+      summary: Upload media evidence
+      description: |
+        Upload photo or video evidence linked to a MedicationSchedule or SymptomReport.
+        Use referenceType to specify which entity this evidence belongs to.
+      operationId: uploadMediaEvidence
       security:
         - bearerAuth: []
       requestBody:
@@ -58,37 +46,42 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MedicationReportCreate'
+              $ref: '#/components/schemas/MediaEvidenceCreate'
       responses:
         '201':
-          description: Medication report submitted
+          description: Media evidence uploaded
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MedicationReport'
+                $ref: '#/components/schemas/MediaEvidence'
 
-  /medication-reports/{id}:
     get:
-      summary: Get medication report by ID
-      operationId: getMedicationReportById
+      summary: Get media evidence by reference
+      operationId: getMediaEvidence
       security:
         - bearerAuth: []
       parameters:
-        - in: path
-          name: id
+        - in: query
+          name: referenceId
           required: true
           schema:
             type: string
             format: uuid
+        - in: query
+          name: referenceType
+          required: true
+          schema:
+            type: string
+            enum: [MEDICATION_SCHEDULE, SYMPTOM_REPORT]
       responses:
         '200':
-          description: Medication report found
+          description: List of media evidence
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MedicationReport'
-        '404':
-          description: Medication report not found
+                type: array
+                items:
+                  $ref: '#/components/schemas/MediaEvidence'
 
   /symptom-reports:
     get:
@@ -115,6 +108,9 @@ paths:
 
     post:
       summary: Submit a schedule-triggered symptom report
+      description: |
+        Validates appointmentReportId against local AppointmentReportRef (no cross-service call needed).
+        Publishes Kafka event: symptom_report.created → Notification Service alerts doctor
       operationId: submitSymptomReport
       security:
         - bearerAuth: []
@@ -135,7 +131,10 @@ paths:
   /symptom-reports/self:
     post:
       summary: Submit a self-initiated symptom report
-      description: Patient proactively uploads wound photos/videos and symptoms at any time, requesting doctor review.
+      description: |
+        Patient proactively submits symptom report at any time during treatment.
+        Validates appointmentReportId against local AppointmentReportRef (no cross-service call needed).
+        Publishes Kafka event: symptom_report.created → Notification Service alerts doctor
       operationId: submitSelfSymptomReport
       security:
         - bearerAuth: []
@@ -144,7 +143,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SelfSymptomReportCreate'
+              $ref: '#/components/schemas/SymptomReportCreate'
       responses:
         '201':
           description: Self-initiated symptom report submitted
@@ -161,47 +160,49 @@ components:
       bearerFormat: JWT
 
   schemas:
-    MedicationReport:
+    MediaEvidence:
       type: object
       properties:
         id:
           type: string
           format: uuid
-        medicationScheduleId:
+        referenceId:
           type: string
           format: uuid
-        medicationName:
+          description: ID of MedicationSchedule or SymptomReport
+        referenceType:
           type: string
-          example: Amoxicillin 500mg
-        dosageTaken:
-          type: string
-          example: 1 tablet
-        evidenceUrl:
+          enum: [MEDICATION_SCHEDULE, SYMPTOM_REPORT]
+        imageUrl:
           type: string
           example: https://storage.example.com/evidence/photo.jpg
-        confirmedAt:
+        videoUrl:
+          type: string
+          example: https://storage.example.com/evidence/video.mp4
+        createdAt:
           type: string
           format: date-time
-        status:
+        updatedAt:
           type: string
-          enum: [PENDING, SUBMITTED, REJECTED]
+          format: date-time
+        note:
+          type: string
 
-    MedicationReportCreate:
+    MediaEvidenceCreate:
       type: object
-      required:
-        - medicationScheduleId
-        - medicationName
-        - dosageTaken
-        - evidenceUrl
+      required: [referenceId, referenceType]
       properties:
-        medicationScheduleId:
+        referenceId:
           type: string
           format: uuid
-        medicationName:
+        referenceType:
           type: string
-        dosageTaken:
+          enum: [MEDICATION_SCHEDULE, SYMPTOM_REPORT]
+        imageUrl:
           type: string
-        evidenceUrl:
+        videoUrl:
+          type: string
+        note:
           type: string
 
     SymptomReport:
@@ -216,56 +217,29 @@ components:
         source:
           type: string
           enum: [SCHEDULE_REQUIRED, PATIENT_INITIATED]
-        symptoms:
+        response:
           type: string
           example: Mild swelling around wound, no discharge
-        severity:
-          type: string
-          enum: [MILD, MODERATE, SEVERE]
-        woundPhotoUrl:
-          type: string
-          example: https://storage.example.com/wounds/photo.jpg
         reviewStatus:
           type: string
           enum: [PENDING_REVIEW, REVIEWED]
-        submittedAt:
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
 
     SymptomReportCreate:
       type: object
-      required:
-        - appointmentReportId
-        - symptoms
-        - severity
+      required: [appointmentReportId, response]
       properties:
         appointmentReportId:
           type: string
           format: uuid
-        symptoms:
+        response:
           type: string
-        severity:
+        source:
           type: string
-          enum: [MILD, MODERATE, SEVERE]
-        woundPhotoUrl:
-          type: string
-
-    SelfSymptomReportCreate:
-      type: object
-      required:
-        - appointmentReportId
-        - symptoms
-        - severity
-      properties:
-        appointmentReportId:
-          type: string
-          format: uuid
-        symptoms:
-          type: string
-          example: Wound looks more red than yesterday
-        severity:
-          type: string
-          enum: [MILD, MODERATE, SEVERE]
-        woundPhotoUrl:
-          type: string
-          example: https://storage.example.com/wounds/photo.jpg
+          enum: [SCHEDULE_REQUIRED, PATIENT_INITIATED]
+          default: PATIENT_INITIATED

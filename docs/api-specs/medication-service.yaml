@@ -1,7 +1,14 @@
 openapi: 3.0.3
 info:
   title: Medication Service API
-  description: Manages medication catalog, prescriptions, prescription items, and medication schedules.
+  description: |
+    Manages medication catalog, prescriptions, prescription items, and medication schedules.
+    Protocol: REST (client-facing), gRPC (internal - GetMedicationSchedule)
+    Kafka events consumed:
+      - appointment_report.created → creates MedicationSchedule for each PrescriptionItem
+    Kafka events published:
+      - medication_schedule.due → consumer: Notification Service
+      - medication_schedule.missed → consumer: Notification Service
   version: 1.0.0
 
 servers:
@@ -33,12 +40,11 @@ paths:
         - bearerAuth: []
       parameters:
         - in: query
-          name: type
+          name: name
           schema:
             type: string
-            enum: [DRUG, MEDICAL_SUPPLY]
         - in: query
-          name: name
+          name: form
           schema:
             type: string
       responses:
@@ -208,10 +214,14 @@ paths:
                 items:
                   $ref: '#/components/schemas/MedicationSchedule'
 
-  /schedules/{id}:
+  /schedules/{id}/confirm:
     put:
-      summary: Update medication schedule status
-      operationId: updateScheduleStatus
+      summary: Confirm a medication schedule
+      description: |
+        Patient presses confirm after uploading MediaEvidence.
+        System checks that at least one MediaEvidence exists for this schedule before confirming.
+        Updates status to CONFIRMED if evidence exists, otherwise returns 400.
+      operationId: confirmMedicationSchedule
       security:
         - bearerAuth: []
       parameters:
@@ -221,25 +231,15 @@ paths:
           schema:
             type: string
             format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - status
-              properties:
-                status:
-                  type: string
-                  enum: [PENDING, CONFIRMED, MISSED]
       responses:
         '200':
-          description: Schedule updated
+          description: Schedule confirmed
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MedicationSchedule'
+        '400':
+          description: No media evidence uploaded yet
         '404':
           description: Schedule not found
 
@@ -260,35 +260,65 @@ components:
         name:
           type: string
           example: Amoxicillin 500mg
-        type:
+        description:
           type: string
-          enum: [DRUG, MEDICAL_SUPPLY]
+        manufacturer:
+          type: string
+          example: Pharmedic
+        countryOfOrigin:
+          type: string
+          example: Vietnam
+        form:
+          type: string
+          example: tablet
         unit:
           type: string
           example: tablet
-        dosageForm:
+        price:
+          type: number
+          format: float
+          example: 5000
+        imageUrl:
           type: string
-          example: capsule
-        description:
+        factsImageUrl:
+          type: string
+        videoUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        note:
           type: string
 
     MedicationCreate:
       type: object
-      required:
-        - name
-        - type
-        - unit
+      required: [name, form, unit]
       properties:
         name:
           type: string
-        type:
+        description:
           type: string
-          enum: [DRUG, MEDICAL_SUPPLY]
+        manufacturer:
+          type: string
+        countryOfOrigin:
+          type: string
+        form:
+          type: string
         unit:
           type: string
-        dosageForm:
+        price:
+          type: number
+          format: float
+        imageUrl:
           type: string
-        description:
+        factsImageUrl:
+          type: string
+        videoUrl:
+          type: string
+        note:
           type: string
 
     Prescription:
@@ -300,35 +330,23 @@ components:
         appointmentReportId:
           type: string
           format: uuid
-        diagnosisName:
-          type: string
-          example: Ingrown toenail (Onychocryptosis)
-        diagnosisCode:
-          type: string
-          example: L60.0
-        notes:
-          type: string
-        status:
-          type: string
-          enum: [ACTIVE, COMPLETED, CANCELLED]
         createdAt:
           type: string
           format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        note:
+          type: string
 
     PrescriptionCreate:
       type: object
-      required:
-        - appointmentReportId
-        - diagnosisName
+      required: [appointmentReportId]
       properties:
         appointmentReportId:
           type: string
           format: uuid
-        diagnosisName:
-          type: string
-        diagnosisCode:
-          type: string
-        notes:
+        note:
           type: string
 
     PrescriptionItem:
@@ -349,24 +367,18 @@ components:
         frequency:
           type: string
           example: 3 times per day
-        startDate:
+        duration:
           type: string
-          format: date
-        endDate:
+          example: 7 days
+        usageInstruction:
           type: string
-          format: date
-        instructions:
+          example: Take after meals with water
+        note:
           type: string
-          example: Take after meals
 
     PrescriptionItemCreate:
       type: object
-      required:
-        - medicationId
-        - dosage
-        - frequency
-        - startDate
-        - endDate
+      required: [medicationId, dosage, frequency, duration]
       properties:
         medicationId:
           type: string
@@ -375,13 +387,11 @@ components:
           type: string
         frequency:
           type: string
-        startDate:
+        duration:
           type: string
-          format: date
-        endDate:
+        usageInstruction:
           type: string
-          format: date
-        instructions:
+        note:
           type: string
 
     MedicationSchedule:
@@ -395,7 +405,16 @@ components:
           format: uuid
         scheduledTime:
           type: string
-          format: date-time
+          format: time
+          example: "08:00"
+        scheduleDate:
+          type: string
+          format: date
         status:
           type: string
           enum: [PENDING, CONFIRMED, MISSED]
+        confirmedAt:
+          type: string
+          format: date-time
+        note:
+          type: string

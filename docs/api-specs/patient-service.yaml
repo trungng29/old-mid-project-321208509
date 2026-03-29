@@ -1,7 +1,9 @@
 openapi: 3.0.3
 info:
   title: Patient Service API
-  description: Manages patient profiles and medical staff assignments.
+  description: |
+    Manages patient profiles including health metrics.
+    Protocol: REST (client-facing), gRPC (internal - GetPatient)
   version: 1.0.0
 
 servers:
@@ -32,11 +34,6 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - in: query
-          name: assignedMedicalStaffId
-          schema:
-            type: string
-            format: uuid
         - in: query
           name: name
           schema:
@@ -138,47 +135,44 @@ components:
         userId:
           type: string
           format: uuid
-        dateOfBirth:
+        height:
+          type: number
+          format: float
+          example: 170.5
+        weight:
+          type: number
+          format: float
+          example: 65.0
+        bloodType:
           type: string
-          format: date
-          example: 1990-05-15
-        phoneNumber:
-          type: string
-          example: "0901234567"
-        assignedMedicalStaffId:
-          type: string
-          format: uuid
-        createdAt:
-          type: string
-          format: date-time
+          enum: [A, B, AB, O]
 
     PatientCreate:
       type: object
-      required:
-        - userId
-        - dateOfBirth
-        - phoneNumber
+      required: [userId]
       properties:
         userId:
           type: string
           format: uuid
-        dateOfBirth:
+        height:
+          type: number
+          format: float
+        weight:
+          type: number
+          format: float
+        bloodType:
           type: string
-          format: date
-        phoneNumber:
-          type: string
-        assignedMedicalStaffId:
-          type: string
-          format: uuid
+          enum: [A, B, AB, O]
 
     PatientUpdate:
       type: object
       properties:
-        dateOfBirth:
+        height:
+          type: number
+          format: float
+        weight:
+          type: number
+          format: float
+        bloodType:
           type: string
-          format: date
-        phoneNumber:
-          type: string
-        assignedMedicalStaffId:
-          type: string
-          format: uuid
+          enum: [A, B, AB, O]

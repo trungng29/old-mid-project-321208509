@@ -5,6 +5,9 @@ package auth;
 option java_package = "com.healthcare.auth";
 option java_outer_classname = "AuthProto";
 
+// -------------------------------------------------------
+// gRPC — internal service-to-service
+// -------------------------------------------------------
 service AuthService {
   rpc VerifyToken(VerifyTokenRequest) returns (VerifyTokenResponse);
 }

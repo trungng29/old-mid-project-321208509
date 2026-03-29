@@ -1,7 +1,12 @@
 openapi: 3.0.3
 info:
   title: Appointment Service API
-  description: Manages appointments, appointment reports, and follow-up requests.
+  description: |
+    Manages appointments, appointment reports, and follow-up requests.
+    Protocol: REST (client-facing), gRPC (internal - GetAppointment)
+    Kafka events published:
+      - appointment_report.created → consumers: Medication Service, Monitoring Service
+      - follow_up_request.created → consumer: Notification Service
   version: 1.0.0
 
 servers:
@@ -150,6 +155,11 @@ paths:
 
     post:
       summary: Create appointment report
+      description: |
+        Creates an appointment report.
+        Publishes Kafka event: appointment_report.created
+        Consumer 1 - Medication Service: creates MedicationSchedule for each PrescriptionItem
+        Consumer 2 - Monitoring Service: stores AppointmentReportRef to enable patient SymptomReport submission
       operationId: createAppointmentReport
       security:
         - bearerAuth: []
@@ -168,7 +178,7 @@ paths:
               $ref: '#/components/schemas/AppointmentReportCreate'
       responses:
         '201':
-          description: Report created
+          description: Report created and Kafka event published
           content:
             application/json:
               schema:
@@ -199,6 +209,10 @@ paths:
 
     post:
       summary: Create a follow-up request
+      description: |
+        Creates a follow-up request.
+        Publishes Kafka event: follow_up_request.created
+        Consumer: Notification Service — notifies patient
       operationId: createFollowUpRequest
       security:
         - bearerAuth: []
@@ -217,7 +231,7 @@ paths:
               $ref: '#/components/schemas/FollowUpRequestCreate'
       responses:
         '201':
-          description: Follow-up request created
+          description: Follow-up request created and Kafka event published
           content:
             application/json:
               schema:
@@ -243,38 +257,65 @@ components:
         createdBy:
           type: string
           format: uuid
-        scheduledDate:
+        appointmentDate:
           type: string
-          format: date-time
+          format: date
+        startTime:
+          type: string
+          format: time
+          example: "09:00"
+        endTime:
+          type: string
+          format: time
+          example: "09:30"
         status:
           type: string
           enum: [SCHEDULED, COMPLETED, CANCELLED]
+        note:
+          type: string
         createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
 
     AppointmentCreate:
       type: object
-      required:
-        - patientId
-        - scheduledDate
+      required: [patientId, appointmentDate, startTime, endTime]
       properties:
         patientId:
           type: string
           format: uuid
-        scheduledDate:
+        appointmentDate:
           type: string
-          format: date-time
+          format: date
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
+        note:
+          type: string
 
     AppointmentUpdate:
       type: object
       properties:
-        scheduledDate:
+        appointmentDate:
           type: string
-          format: date-time
+          format: date
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
         status:
           type: string
           enum: [SCHEDULED, COMPLETED, CANCELLED]
+        note:
+          type: string
 
     AppointmentReport:
       type: object
@@ -285,28 +326,34 @@ components:
         appointmentId:
           type: string
           format: uuid
-        findings:
+        diagnosisName:
           type: string
-          example: Wound is healing well, no signs of infection
-        treatment:
+          example: Ingrown toenail (Onychocryptosis)
+        diagnosisDescription:
           type: string
-          example: Cleaned wound, replaced dressing
-        createdBy:
+          example: Nail edge growing into surrounding skin tissue
+        treatmentMethod:
           type: string
-          format: uuid
-        createdAt:
+          example: Minor surgery
+        treatmentDescription:
           type: string
-          format: date-time
+          example: Partial nail avulsion under local anesthesia
+        note:
+          type: string
 
     AppointmentReportCreate:
       type: object
-      required:
-        - findings
-        - treatment
+      required: [diagnosisName, treatmentMethod]
       properties:
-        findings:
+        diagnosisName:
           type: string
-        treatment:
+        diagnosisDescription:
+          type: string
+        treatmentMethod:
+          type: string
+        treatmentDescription:
+          type: string
+        note:
           type: string
 
     FollowUpRequest:
@@ -321,27 +368,31 @@ components:
         requestedBy:
           type: string
           format: uuid
+        requestedDate:
+          type: string
+          format: date
         requestType:
           type: string
           enum: [PATIENT_INITIATED, DOCTOR_INITIATED, SYSTEM_GENERATED]
         reason:
           type: string
-          example: Patient missed 3 consecutive medication confirmations
-        sentAt:
-          type: string
-          format: date-time
         status:
           type: string
           enum: [PENDING, ACKNOWLEDGED, SCHEDULED]
+        note:
+          type: string
 
     FollowUpRequestCreate:
       type: object
-      required:
-        - requestType
-        - reason
+      required: [requestType, reason]
       properties:
         requestType:
           type: string
           enum: [PATIENT_INITIATED, DOCTOR_INITIATED, SYSTEM_GENERATED]
+        requestedDate:
+          type: string
+          format: date
         reason:
+          type: string
+        note:
           type: string

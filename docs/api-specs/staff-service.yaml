@@ -1,7 +1,9 @@
 openapi: 3.0.3
 info:
   title: Staff Service API
-  description: Manages MedicalStaff, Doctor, and HospitalStaff profiles and permissions.
+  description: |
+    Manages MedicalStaff, Doctor, and HospitalStaff profiles.
+    Protocol: REST (client-facing), gRPC (internal - GetStaff)
   version: 1.0.0
 
 servers:
@@ -33,15 +35,15 @@ paths:
         - bearerAuth: []
       parameters:
         - in: query
-          name: hospitalId
-          schema:
-            type: string
-            format: uuid
-        - in: query
           name: type
           schema:
             type: string
             enum: [DOCTOR, HOSPITAL_STAFF]
+        - in: query
+          name: hospitalId
+          schema:
+            type: string
+            format: uuid
       responses:
         '200':
           description: List of medical staff
@@ -138,9 +140,6 @@ components:
         type:
           type: string
           enum: [DOCTOR, HOSPITAL_STAFF]
-        createdAt:
-          type: string
-          format: date-time
 
     Doctor:
       allOf:
@@ -162,10 +161,7 @@ components:
 
     DoctorCreate:
       type: object
-      required:
-        - userId
-        - hospitalId
-        - specialization
+      required: [userId, hospitalId, specialization]
       properties:
         userId:
           type: string
@@ -178,10 +174,7 @@ components:
 
     HospitalStaffCreate:
       type: object
-      required:
-        - userId
-        - hospitalId
-        - department
+      required: [userId, hospitalId, department]
       properties:
         userId:
           type: string

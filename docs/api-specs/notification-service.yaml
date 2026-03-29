@@ -1,7 +1,14 @@
 openapi: 3.0.3
 info:
   title: Notification Service API
-  description: Delivers medication reminders and follow-up request notifications to patients.
+  description: |
+    Delivers medication reminders and notifications to patients and doctors.
+    Protocol: REST (client-facing), gRPC (internal)
+    Kafka events consumed:
+      - medication_schedule.due → sends reminder to patient
+      - medication_schedule.missed → alerts doctor
+      - symptom_report.created → alerts doctor to review
+      - follow_up_request.created → notifies patient
   version: 1.0.0
 
 servers:
@@ -25,15 +32,15 @@ paths:
                     type: string
                     example: ok
 
-  /notifications/{patientId}:
+  /notifications/{recipientId}:
     get:
-      summary: Get all notifications for a patient
-      operationId: getNotificationsByPatient
+      summary: Get all notifications for a recipient
+      operationId: getNotificationsByRecipient
       security:
         - bearerAuth: []
       parameters:
         - in: path
-          name: patientId
+          name: recipientId
           required: true
           schema:
             type: string
@@ -42,7 +49,7 @@ paths:
           name: type
           schema:
             type: string
-            enum: [REMINDER, FOLLOW_UP]
+            enum: [REMINDER, MISSED_ALERT, SYMPTOM_ALERT, FOLLOW_UP]
         - in: query
           name: status
           schema:
@@ -95,26 +102,26 @@ components:
         id:
           type: string
           format: uuid
-        patientId:
+        recipientId:
           type: string
           format: uuid
+          description: patientId or doctorId depending on notification type
         type:
           type: string
-          enum: [REMINDER, FOLLOW_UP]
+          enum: [REMINDER, MISSED_ALERT, SYMPTOM_ALERT, FOLLOW_UP]
         title:
           type: string
-          example: "Medication Reminder"
+          example: Medication Reminder
         message:
           type: string
-          example: "It's time to take your Amoxicillin 500mg"
+          example: It's time to take your Amoxicillin 500mg
         referenceId:
           type: string
           format: uuid
-          description: ID of the related MedicationSchedule or FollowUpRequest
+          description: ID of related entity (MedicationSchedule, SymptomReport, FollowUpRequest)
         status:
           type: string
           enum: [SENT, READ, FAILED]
         sentAt:
           type: string
           format: date-time
-
