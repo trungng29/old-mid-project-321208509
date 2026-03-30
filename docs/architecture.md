@@ -153,7 +153,7 @@ graph LR
     KB --> NS
 ```
 
-![Architecture Diagram](asset/architecture-diagram.png)
+![Architecture Diagram](asset/mermaid-diagram-2026-03-30-160405.png)
 
 ## 7. Deployment
 
