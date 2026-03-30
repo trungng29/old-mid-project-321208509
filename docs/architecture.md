@@ -80,7 +80,7 @@ Describe how services communicate:
 
 ## 5. Data Flow
 
-**Flow 1: Bác sĩ tạo AppointmentReport sau buổi khám**
+**Flow 1: The doctor creates an Appointment Report after the consultation**
 ```
 Doctor → Frontend → API Gateway
   → Appointment Service (REST) → Database
@@ -89,7 +89,7 @@ Doctor → Frontend → API Gateway
       → Monitoring Service: lưu AppointmentReportRef → Database
 ```
 
-**Flow 2: Bệnh nhân nhận nhắc nhở và xác nhận uống thuốc**
+**Flow 2: The patient receives medication reminders and confirms medication intake**
 ```
 Medication Service (scheduler)
   → Kafka: publish medication_schedule.due
@@ -100,7 +100,7 @@ Patient → Frontend → API Gateway
   → Medication Service (REST): confirm schedule → Database
 ```
 
-**Flow 3: Bệnh nhân tự submit SymptomReport**
+**Flow 3: The patient submits a Symptom Report**
 ```
 Patient → Frontend → API Gateway
   → Monitoring Service (REST): submit SymptomReport → Database
@@ -108,7 +108,7 @@ Patient → Frontend → API Gateway
       → Notification Service: alert Doctor (push notification)
 ```
 
-**Flow 4: Bác sĩ tạo FollowUpRequest**
+**Flow 4: The doctor creates a Follow-Up Request**
 ```
 Doctor → Frontend → API Gateway
   → Appointment Service (REST): tạo FollowUpRequest → Database
