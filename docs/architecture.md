@@ -66,17 +66,18 @@ Describe how services communicate:
 
 ### Inter-service Communication Matrix
 
-| From → To     | Service A | Service B | Gateway | Database |
-|---------------|-----------|-----------|---------|----------|
+| From → To | Auth | Patient | Staff | Appointment | Medication | Monitoring | Notification | Gateway | Database | Kafka |
+|-----------|------|---------|-------|-------------|------------|------------|--------------|---------|----------|-------|
 | **Frontend** | | | | | | | | REST | | |
-| **Gateway** | gRPC | REST | REST | REST | REST | REST | REST | | | |
+| **Gateway** | REST | REST | REST | REST | REST | REST | REST | | | |
 | **Auth Service** | | | | | | | | | SQL | |
 | **Patient Service** | | | | | | | | | SQL | |
 | **Staff Service** | | | | | | | | | SQL | |
 | **Appointment Service** | | | | | | | | | SQL | Publish |
-| **Medication Service** | | gRPC | gRPC | gRPC | | | | | SQL | Publish / Consume |
-| **Monitoring Service** | | gRPC | gRPC | | gRPC | | | | SQL | Publish / Consume |
-| **Notification Service** | | gRPC | gRPC | | | | | | SQL | Consume |
+| **Medication Service** | gRPC | gRPC | gRPC | gRPC | | | | | SQL | Publish / Consume |
+| **Monitoring Service** | gRPC | gRPC | gRPC | | gRPC | | | | SQL | Publish / Consume |
+| **Notification Service** | gRPC | gRPC | gRPC | | | | | | SQL | Consume |
+| **Kafka** | | | | | Deliver | Deliver | Deliver | | | |
 
 ## 5. Data Flow
 
