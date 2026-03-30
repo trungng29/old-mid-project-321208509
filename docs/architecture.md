@@ -127,10 +127,30 @@ Doctor → Frontend → API Gateway
 graph LR
     U[User] --> FE[Frontend]
     FE --> GW[API Gateway]
-    GW --> SA[Service A]
-    GW --> SB[Service B]
-    SA --> DB1[(Database A)]
-    SB --> DB2[(Database B)]
+
+    GW --> AS[Auth Service]
+    GW --> PS[Patient Service]
+    GW --> SS[Staff Service]
+    GW --> ApS[Appointment Service]
+    GW --> MS[Medication Service]
+    GW --> MoS[Monitoring Service]
+    GW --> NS[Notification Service]
+
+    AS --> ADB[(Auth DB)]
+    PS --> PDB[(Patient DB)]
+    SS --> SDB[(Staff DB)]
+    ApS --> ApDB[(Appointment DB)]
+    MS --> MDB[(Medication DB)]
+    MoS --> MoDB[(Monitoring DB)]
+    NS --> NDB[(Notification DB)]
+
+    ApS --> KB[[Kafka Broker]]
+    MS --> KB
+    MoS --> KB
+
+    KB --> MS
+    KB --> MoS
+    KB --> NS
 ```
 
 ![Architecture Diagram](asset/architecture-diagram.png)
