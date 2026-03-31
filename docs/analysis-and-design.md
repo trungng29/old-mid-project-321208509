@@ -325,7 +325,7 @@ Complete API definitions are in:
 ## 5. 🗄️ Data Model
 
 ### Data Model Overview
-![Data Model](asset/Data%20Model.png)
+![Data Model](asset/Data%20model.png)
 
 Describe the data model for each service:
 
