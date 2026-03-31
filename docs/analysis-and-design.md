@@ -324,6 +324,9 @@ Complete API definitions are in:
 
 ## 5. 🗄️ Data Model
 
+### Data Model Overview
+![Data Model](asset/Data%20Model.png)
+
 Describe the data model for each service:
 
 ### Auth Service
@@ -344,11 +347,8 @@ Describe the data model for each service:
 ### Monitoring Service
 ![Monitoring Service](asset/Monitoring%20Service.png)
 
-### Notification Service
-![Notification Service](asset/Notification%20Service.png)
 
-### Data Model Overview
-![Data Model](asset/Data%20model.png)
+
 
 ---
 
