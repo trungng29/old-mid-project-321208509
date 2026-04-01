@@ -60,12 +60,11 @@ app.get('/health', (req, res) => {
 const registerSchema = Joi.object({
   name: Joi.string().required(),
   email: Joi.string().email().required(),
-  password: Joi.string().min(6).required(),
-  role: Joi.string().valid('PATIENT', 'DOCTOR', 'STAFF').required()
+  password: Joi.string().min(6).required()
 });
 
 const loginSchema = Joi.object({
-  username: Joi.string().required(),
+  email: Joi.string().email().required(),
   password: Joi.string().required()
 });
 
@@ -118,7 +117,8 @@ app.post('/auth/register', async (req, res) => {
       });
     }
 
-    const { name, email, password, role } = value;
+    const { name, email, password } = value;
+    const role = 'PATIENT'; // Default role for new registrations
 
     // Check if email already exists
     const existingUser = await pool.query(
@@ -173,7 +173,7 @@ app.post('/auth/register', async (req, res) => {
 
 /**
  * POST /auth/login
- * Input: username (email), password
+ * Input: email, password
  * Output: JWT token
  */
 app.post('/auth/login', async (req, res) => {
@@ -190,12 +190,12 @@ app.post('/auth/login', async (req, res) => {
       });
     }
 
-    const { username, password } = value;
+    const { email, password } = value;
 
     // Find user by email
     const result = await pool.query(
       'SELECT id, name, email, password_hash, role FROM users WHERE email = $1',
-      [username]
+      [email]
     );
 
     if (result.rows.length === 0) {

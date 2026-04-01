@@ -48,15 +48,14 @@ const ROUTE_DEFINITIONS = {
     validation: {
       name: Joi.string().required(),
       email: Joi.string().email().required(),
-      password: Joi.string().min(6).required(),
-      role: Joi.string().valid('PATIENT', 'DOCTOR', 'STAFF').required()
+      password: Joi.string().min(6).required()
     },
     requiresAuth: false
   },
   'POST /auth/login': {
     service: 'auth',
     validation: {
-      username: Joi.string().required(),
+      email: Joi.string().email().required(),
       password: Joi.string().required()
     },
     requiresAuth: false
