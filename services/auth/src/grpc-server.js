@@ -7,7 +7,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-producti
 const GRPC_PORT = process.env.GRPC_PORT || 50001;
 
 // Load proto file
-const protoPath = path.join(__dirname, '../proto/auth.proto');
+const protoPath = path.join(__dirname, '../../docs/api-specs/auth-service.proto');
 const packageDefinition = protoLoader.loadSync(protoPath, {
   keepCase: true,
   longs: String,
