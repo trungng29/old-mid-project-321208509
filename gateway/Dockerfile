@@ -2,8 +2,14 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY src/ ./src/
+COPY package*.json ./
+RUN npm ci --only=production
+
+COPY src ./src
 
 EXPOSE 8080
 
-CMD ["node", "src/index.js"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:8080/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+
+CMD ["npm", "start"]
