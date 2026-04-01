@@ -1,9 +1,5 @@
-# Docker Compose — Multi-container orchestration
-# Run: docker compose up --build
-# Docs: https://docs.docker.com/compose/
-
 services:
-  # ─── Frontend ────────────────────────────────────
+  # Frontend
   frontend:
     build: ./frontend
     ports:
@@ -15,80 +11,172 @@ services:
     networks:
       - app-network
 
-  # ─── API Gateway ─────────────────────────────────
+  # API Gateway
   gateway:
     build: ./gateway
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     environment:
       PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
+      AUTH_SERVICE_URL: http://auth-service:5001
+      PATIENT_SERVICE_URL: http://patient-service:5002
+      STAFF_SERVICE_URL: http://staff-service:5003
+      APPOINTMENT_SERVICE_URL: http://appointment-service:5004
+      MEDICATION_SERVICE_URL: http://medication-service:5005
+      MONITORING_SERVICE_URL: http://monitoring-service:5006
+      NOTIFICATION_SERVICE_URL: http://notification-service:5007
     depends_on:
-      - service-a
-      - service-b
+      - auth-service
+      - patient-service
+      - staff-service
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  # ─── Service A ───────────────────────────────────
-  service-a:
-    build: ./services/service-a
+  # AUTH SERVICE + DATABASE
+  auth-service:
+    build: ./services/auth
     ports:
-      - "${SERVICE_A_PORT:-5001}:5001"
-    env_file:
-      - .env
+      - "5001:5001"
+      - "50001:50001"
     environment:
       PORT: 5001
+      GRPC_PORT: 50001
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
+      JWT_EXPIRY: 24h
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: auth-db
+      DB_PORT: 5432
+      DB_NAME: auth_service
+      CORS_ORIGIN: "*"
+    depends_on:
+      auth-db:
+        condition: service_healthy
     networks:
       - app-network
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  # ─── Service B ───────────────────────────────────
-  service-b:
-    build: ./services/service-b
+  auth-db:
+    image: postgres:16-alpine
     ports:
-      - "${SERVICE_B_PORT:-5002}:5002"
-    env_file:
-      - .env
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: auth_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PATIENT SERVICE + DATABASE
+  patient-service:
+    build: ./services/patient
+    ports:
+      - "5002:5002"
+      - "50002:50002"
     environment:
       PORT: 5002
+      GRPC_PORT: 50002
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: patient-db
+      DB_PORT: 5432
+      DB_NAME: patient_service
+      CORS_ORIGIN: "*"
+    depends_on:
+      patient-db:
+        condition: service_healthy
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  # ─── Shared Infrastructure (uncomment as needed) ─
-  # db:
-  #   image: postgres:16-alpine    # or mysql:8, mongo:7, etc.
-  #   ports:
-  #     - "${DB_PORT:-5432}:5432"
-  #   environment:
-  #     POSTGRES_DB: ${DB_NAME:-mydb}
-  #     POSTGRES_USER: ${DB_USER:-admin}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
-  #   volumes:
-  #     - db-data:/var/lib/postgresql/data
-  #   networks:
-  #     - app-network
+  patient-db:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: patient_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - patient-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # redis:
-  #   image: redis:7-alpine
-  #   ports:
-  #     - "6379:6379"
-  #   networks:
-  #     - app-network
+  # STAFF SERVICE + DATABASE
+  staff-service:
+    build: ./services/staff
+    ports:
+      - "5003:5003"
+      - "50003:50003"
+    environment:
+      PORT: 5003
+      GRPC_PORT: 50003
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: staff-db
+      DB_PORT: 5432
+      DB_NAME: staff_service
+      CORS_ORIGIN: "*"
+    depends_on:
+      staff-db:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  # rabbitmq:
-  #   image: rabbitmq:3-management-alpine
-  #   ports:
-  #     - "5672:5672"
-  #     - "15672:15672"
-  #   networks:
-  #     - app-network
+  staff-db:
+    image: postgres:16-alpine
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_DB: staff_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - staff-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   app-network:
     driver: bridge
 
-# volumes:
-#   db-data:
+volumes:
+  auth-db-data:
+  patient-db-data:
+  staff-db-data:
