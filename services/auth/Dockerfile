@@ -3,13 +3,14 @@ FROM node:18-alpine
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
+COPY services/auth/package*.json ./
 
 # Install dependencies
 RUN npm install --only=production
 
-# Copy source code
-COPY src ./src
+# Copy source code and docs
+COPY services/auth/src ./src
+COPY ../docs /docs
 
 # Health check
 HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \

@@ -40,7 +40,9 @@ services:
 
   # AUTH SERVICE + DATABASE
   auth-service:
-    build: ./services/auth
+    build:
+      context: .
+      dockerfile: ./services/auth/Dockerfile
     ports:
       - "5001:5001"
       - "50001:50001"
@@ -86,7 +88,9 @@ services:
 
   # PATIENT SERVICE + DATABASE
   patient-service:
-    build: ./services/patient-service
+    build:
+      context: .
+      dockerfile: ./services/patient-service/Dockerfile
     ports:
       - "5002:5002"
       - "50002:50002"
@@ -130,7 +134,9 @@ services:
 
   # STAFF SERVICE + DATABASE
   staff-service:
-    build: ./services/staff-service
+    build:
+      context: .
+      dockerfile: ./services/staff-service/Dockerfile
     ports:
       - "5003:5003"
       - "50003:50003"
