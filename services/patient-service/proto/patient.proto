@@ -2,8 +2,14 @@ syntax = "proto3";
 
 package patient;
 
+option java_package = "com.healthcare.patient";
+option java_outer_classname = "PatientProto";
+
+// -------------------------------------------------------
+// gRPC — internal service-to-service
+// -------------------------------------------------------
 service PatientService {
-  rpc GetPatient (GetPatientRequest) returns (PatientResponse);
+  rpc GetPatient(GetPatientRequest) returns (PatientResponse);
 }
 
 message GetPatientRequest {
@@ -15,7 +21,5 @@ message PatientResponse {
   string user_id = 2;
   float height = 3;
   float weight = 4;
-  string blood_type = 5;
-  string created_at = 6;
-  string updated_at = 7;
+  string blood_type = 5; // A, B, AB, O
 }
