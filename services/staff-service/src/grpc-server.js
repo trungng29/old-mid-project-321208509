@@ -5,7 +5,8 @@ const path = require('path');
 const GRPC_PORT = process.env.GRPC_PORT || 50003;
 
 // Load proto file
-const protoPath = path.join(__dirname, '../proto/staff.proto');
+const protoPath = path.join(__dirname, '../../docs/api-specs/staff-service.proto');
+
 const packageDefinition = protoLoader.loadSync(protoPath, {
   keepCase: true,
   longs: String,
