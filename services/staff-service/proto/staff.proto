@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package staff;
+
+service StaffService {
+  rpc GetStaff (GetStaffRequest) returns (MedicalStaffResponse);
+}
+
+message GetStaffRequest {
+  string staff_id = 1;
+}
+
+message MedicalStaffResponse {
+  string id = 1;
+  string user_id = 2;
+  string hospital_id = 3;
+  string staff_type = 4;
+  string specialization = 5;
+  string department = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
